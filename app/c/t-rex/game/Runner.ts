@@ -463,17 +463,29 @@ export default class Runner {
   /**
    * Inverts the current page / canvas colors.
    */
-  invert(reset: boolean) {
-    const htmlEl = document.firstElementChild
+  // invert(reset: boolean) {
+  //   const htmlEl = document.firstElementChild
 
-    if (reset) {
-      htmlEl?.classList.toggle(Runner.classes.INVERTED, false)
-      this.inverTimer = 0
-      this.inverted = false
-    } else {
-      this.inverted = htmlEl?.classList.toggle(Runner.classes.INVERTED, this.invertTrigger)!
-    }
+  //   if (reset) {
+  //     htmlEl?.classList.toggle(Runner.classes.INVERTED, false)
+  //     this.inverTimer = 0
+  //     this.inverted = false
+  //   } else {
+  //     this.inverted = htmlEl?.classList.toggle(Runner.classes.INVERTED, this.invertTrigger)!
+  //   }
+  // }
+
+  invert(reset: boolean) {
+  const htmlEl = document.firstElementChild
+
+  if (reset) {
+    htmlEl?.classList.toggle(Runner.classes.INVERTED, false)
+    this.inverTimer = 0
+    this.inverted = false
+  } else if (htmlEl) {
+    this.inverted = htmlEl.classList.toggle(Runner.classes.INVERTED, this.invertTrigger)
   }
+}
 
   /**
    * Play a sound.
