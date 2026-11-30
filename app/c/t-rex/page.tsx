@@ -5,7 +5,8 @@ import "./t-rex.css";
 import { useEffect } from "react"
 import Runner from "./game/Runner";
 
-const assetPrefix = process.env.NODE_ENV === "production" ? "/chrome-dino" : ""
+//const assetPrefix = process.env.NODE_ENV === "production" ? "/chrome-dino" : ""
+const assetPrefix = ""
 
 export default function Home() {
   useEffect(() => {
