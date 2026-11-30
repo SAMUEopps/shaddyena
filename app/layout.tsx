@@ -207,11 +207,20 @@ export default async function RootLayout({
   const headersList = await headers();
   const pathname = headersList.get("x-pathname") || "";
 
+// const isNoNavigationPage =
+//   pathname === "/socials" ||
+//   pathname.startsWith("/socials/") ||
+//   pathname === "/m/mizzo-chat" ||
+//   pathname.startsWith("/m/mizzo-chat/");
+
+
 const isNoNavigationPage =
   pathname === "/socials" ||
   pathname.startsWith("/socials/") ||
   pathname === "/m/mizzo-chat" ||
-  pathname.startsWith("/m/mizzo-chat/");
+  pathname.startsWith("/m/mizzo-chat/") ||
+  pathname === "/c/t-rex" ||
+  pathname.startsWith("/c/t-rex/");
 
   return (
     <html lang="en">
