@@ -34,7 +34,8 @@ export default class Runner {
   inverTimer = 0 // Night mode start time
   invertTrigger = false
   updatePending = false
-  resizeTimerId_: NodeJS.Timer | null = null // window resizing delay
+  //resizeTimerId_: NodeJS.Timer | null = null // window resizing delay
+  resizeTimerId_: ReturnType<typeof setInterval> | null = null
 
   raqId = 0 // requestAnimationFrame
 
@@ -154,6 +155,7 @@ export default class Runner {
   }
 
   adjustDimensions() {
+   
     this.resizeTimerId_ && clearInterval(this.resizeTimerId_)
     this.resizeTimerId_ = null
 
