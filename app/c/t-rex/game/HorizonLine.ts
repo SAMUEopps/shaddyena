@@ -58,27 +58,49 @@ export default class HorizonLine {
     )
   }
 
-  updateXPos(pos: number, increment: number) {
-    var line1 = pos
-    var line2 = pos == 0 ? 1 : 0
-    this.xPos[line1] -= increment
-    this.xPos[line2] = this.xPos[line1] + this.dimensions.WIDTH
-    if (this.xPos[line1] <= -this.dimensions.WIDTH) {
-      this.xPos[line1] += this.dimensions.WIDTH * 2
-      this.xPos[line2] = this.xPos[line1] - this.dimensions.WIDTH
-      this.sourceXPos[line1] = this.getRandomType()
-    }
-  }
+  // updateXPos(pos: number, increment: number) {
+  //   var line1 = pos
+  //   var line2 = pos == 0 ? 1 : 0
+  //   this.xPos[line1] -= increment
+  //   this.xPos[line2] = this.xPos[line1] + this.dimensions.WIDTH
+  //   if (this.xPos[line1] <= -this.dimensions.WIDTH) {
+  //     this.xPos[line1] += this.dimensions.WIDTH * 2
+  //     this.xPos[line2] = this.xPos[line1] - this.dimensions.WIDTH
+  //     this.sourceXPos[line1] = this.getRandomType()
+  //   }
+  // }
 
-  update(deltaTime: number, speed: number) {
-    var increment = Math.floor(speed * (FPS / 1000) * deltaTime)
-    if (this.xPos[0] <= 0) {
-      this.updateXPos(0, increment)
-    } else {
-      this.updateXPos(1, increment)
-    }
-    this.draw()
+  // update(deltaTime: number, speed: number) {
+  //   var increment = Math.floor(speed * (FPS / 1000) * deltaTime)
+  //   if (this.xPos[0] <= 0) {
+  //     this.updateXPos(0, increment)
+  //   } else {
+  //     this.updateXPos(1, increment)
+  //   }
+  //   this.draw()
+  // }
+
+  updateXPos(pos: number, increment: number) {
+  const line1 = pos
+  const line2 = pos == 0 ? 1 : 0
+  this.xPos[line1] -= increment
+  this.xPos[line2] = this.xPos[line1] + this.dimensions.WIDTH
+  if (this.xPos[line1] <= -this.dimensions.WIDTH) {
+    this.xPos[line1] += this.dimensions.WIDTH * 2
+    this.xPos[line2] = this.xPos[line1] - this.dimensions.WIDTH
+    this.sourceXPos[line1] = this.getRandomType()
   }
+}
+
+update(deltaTime: number, speed: number) {
+  const increment = Math.floor(speed * (FPS / 1000) * deltaTime)
+  if (this.xPos[0] <= 0) {
+    this.updateXPos(0, increment)
+  } else {
+    this.updateXPos(1, increment)
+  }
+  this.draw()
+}
 
   // Get random horizonLine type
   getRandomType() {
