@@ -2594,24 +2594,91 @@ export class MpesaPaymentService {
   // }
 
 
-  private async processSavingsDeposit(
+//   private async processSavingsDeposit(
+//   user: any,
+//   transaction: any,
+//   session: any
+// ) {
+//   if (!user.isMember) throw new Error('Must be a member to save');
+
+//   user.totalSavings = (user.totalSavings || 0) + transaction.amount;
+//   user.availableBalance = (user.availableBalance || 0) + transaction.amount;
+//   await user.save({ session });
+
+//   const metadata = transaction.metadata || {};
+
+//   // reference is required + unique in the schema
+//   const reference =
+//     metadata.reference ||
+//     `SAV-${Date.now()}-${Math.random().toString(36).slice(2, 8).toUpperCase()}`;
+
+//   try {
+//     await Savings.findOneAndUpdate(
+//       { checkoutRequestId: transaction.checkoutRequestId },
+//       {
+//         $setOnInsert: {
+//           userId: user._id,
+//           organizationId: transaction.organizationId,
+//           amount: transaction.amount,
+//           type: 'deposit',
+//           description: metadata.description || 'Savings deposit',
+//           // ✅ schema enum is 'completed', not 'success'
+//           status: 'completed',
+//           reference,
+//           // ✅ schema field is an ObjectId ref to Transaction
+//           transactionId: transaction._id,
+//           checkoutRequestId: transaction.checkoutRequestId,
+//           receiptNumber: transaction.receiptNumber,
+//           metadata,
+//         },
+//       },
+//       { upsert: true, new: true, session }
+//     );
+//   } catch (err: any) {
+//     // E11000 = another worker (callback vs poll) already inserted this row.
+//     // That's fine — treat as success.
+//     if (err?.code !== 11000) throw err;
+//   }
+
+//   return {
+//     success: true,
+//     message: 'Deposit successful!',
+//     user: {
+//       totalSavings: user.totalSavings,
+//       availableBalance: user.availableBalance,
+//     },
+//   };
+// }
+
+
+private async processSavingsDeposit(
   user: any,
   transaction: any,
   session: any
 ) {
   if (!user.isMember) throw new Error('Must be a member to save');
 
-  user.totalSavings = (user.totalSavings || 0) + transaction.amount;
-  user.availableBalance = (user.availableBalance || 0) + transaction.amount;
+  const FEE_TARGET = 500;
+
+  const currentPaid = user.membershipFeePaid || 0;
+  const remainingFee = Math.max(0, FEE_TARGET - currentPaid);
+  const feePortion = Math.min(remainingFee, transaction.amount);
+  const creditedAmount = transaction.amount - feePortion;
+
+  user.membershipFeePaid = currentPaid + feePortion;
+  if (user.membershipFeePaid >= FEE_TARGET) {
+    user.membershipFeeCompleted = true;
+  }
+  user.totalSavings = (user.totalSavings || 0) + creditedAmount;
+  user.availableBalance = (user.availableBalance || 0) + creditedAmount;
   await user.save({ session });
 
   const metadata = transaction.metadata || {};
-
-  // reference is required + unique in the schema
   const reference =
     metadata.reference ||
     `SAV-${Date.now()}-${Math.random().toString(36).slice(2, 8).toUpperCase()}`;
 
+  // Deposit ledger row (full amount, for audit)
   try {
     await Savings.findOneAndUpdate(
       { checkoutRequestId: transaction.checkoutRequestId },
@@ -2622,31 +2689,69 @@ export class MpesaPaymentService {
           amount: transaction.amount,
           type: 'deposit',
           description: metadata.description || 'Savings deposit',
-          // ✅ schema enum is 'completed', not 'success'
           status: 'completed',
           reference,
-          // ✅ schema field is an ObjectId ref to Transaction
           transactionId: transaction._id,
           checkoutRequestId: transaction.checkoutRequestId,
           receiptNumber: transaction.receiptNumber,
-          metadata,
+          metadata: {
+            ...metadata,
+            feePortion,
+            creditedAmount,
+            membershipFeePaid: user.membershipFeePaid,
+            membershipFeeCompleted: user.membershipFeeCompleted,
+          },
         },
       },
       { upsert: true, new: true, session }
     );
   } catch (err: any) {
-    // E11000 = another worker (callback vs poll) already inserted this row.
-    // That's fine — treat as success.
     if (err?.code !== 11000) throw err;
+  }
+
+  // Separate ledger row for the fee portion (visible in history)
+  if (feePortion > 0) {
+    try {
+      await Savings.create(
+        [
+          {
+            userId: user._id,
+            organizationId: transaction.organizationId,
+            amount: feePortion,
+            type: 'withdrawal',
+            description: 'Membership activation fee (non-refundable)',
+            status: 'completed',
+            reference: `FEE-${transaction.transactionId}-${Date.now()}`,
+            transactionId: transaction._id,
+            metadata: {
+              kind: 'membership_fee',
+              parentCheckoutRequestId: transaction.checkoutRequestId,
+              cumulativeFeePaid: user.membershipFeePaid,
+            },
+          },
+        ],
+        { session }
+      );
+    } catch (err: any) {
+      if (err?.code !== 11000) throw err;
+    }
   }
 
   return {
     success: true,
-    message: 'Deposit successful!',
+    message:
+      feePortion > 0
+        ? `Deposit successful. KSh ${feePortion} applied to activation fee ` +
+          `(${user.membershipFeePaid}/500). KSh ${creditedAmount} credited to savings.`
+        : 'Deposit successful!',
     user: {
       totalSavings: user.totalSavings,
       availableBalance: user.availableBalance,
+      membershipFeePaid: user.membershipFeePaid,
+      membershipFeeCompleted: user.membershipFeeCompleted,
     },
+    feePortion,
+    creditedAmount,
   };
 }
 

@@ -411,6 +411,7 @@ import User from '@/shd-models/models/User';
 
 import bcrypt from 'bcryptjs';
 import { MpesaPaymentService } from '@/shd-lib/lib/mpesaPaymentService';
+import Transaction from '@/shd-models/models/Transaction';
 
 export async function POST(req: NextRequest) {
   try {
@@ -481,44 +482,105 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    try {
-      // Initialize M-Pesa payment
-      //const mpesaService = new MpesaPaymentService(user._id);
+    // try {
+    //   // Initialize M-Pesa payment
+    //   //const mpesaService = new MpesaPaymentService(user._id);
 
-      const mpesaService = new MpesaPaymentService(
-        user._id.toString(),
-        organizationId
-      );
+    //   const mpesaService = new MpesaPaymentService(
+    //     user._id.toString(),
+    //     organizationId
+    //   );
             
-      // This will create a transaction with both checkoutRequestId AND accountReference
-      const paymentResult = await mpesaService.initiatePaymentWithPhone(
-        initialDeposit,
-        'membership',
-        cleanPhone,
-        {
-          initialDeposit: initialDeposit,
-          memberName: user.name,
-          memberEmail: user.email,
-          providedPhone: cleanPhone
-        }
-      );
+    //   // This will create a transaction with both checkoutRequestId AND accountReference
+    //   const paymentResult = await mpesaService.initiatePaymentWithPhone(
+    //     initialDeposit,
+    //     'membership',
+    //     cleanPhone,
+    //     {
+    //       initialDeposit: initialDeposit,
+    //       memberName: user.name,
+    //       memberEmail: user.email,
+    //       providedPhone: cleanPhone
+    //     }
+    //   );
 
-      return NextResponse.json({
-        message: 'Membership activation initiated. Please complete M-Pesa payment.',
-        payment: {
-          checkoutRequestId: paymentResult.checkoutRequestId,
-          transactionId: paymentResult.transactionId,
-          phoneNumber: cleanPhone
-        }
-      });
+    //   return NextResponse.json({
+    //     message: 'Membership activation initiated. Please complete M-Pesa payment.',
+    //     payment: {
+    //       checkoutRequestId: paymentResult.checkoutRequestId,
+    //       transactionId: paymentResult.transactionId,
+    //       phoneNumber: cleanPhone
+    //     }
+    //   });
 
-    } catch (mpesaError: any) {
-      console.error('M-Pesa error:', mpesaError);
-      return NextResponse.json(
-        { error: mpesaError.message || 'Failed to initiate payment' },
-        { status: 500 }
-      );
+    // } catch (mpesaError: any) {
+    //   console.error('M-Pesa error:', mpesaError);
+    //   return NextResponse.json(
+    //     { error: mpesaError.message || 'Failed to initiate payment' },
+    //     { status: 500 }
+    //   );
+    // }
+
+    try {
+  // Create the Transaction row FIRST so initiatePaymentWithPhone has an id
+  const transactionId = `TXN-${Date.now()}-${Math.floor(
+    Math.random() * 10000
+  ).toString().padStart(4, '0')}`;
+
+  const transaction = await Transaction.create({
+    transactionId,
+    organizationId,          // may be undefined — Transaction schema allows it? see note below
+    type: 'deposit',
+    category: 'membership',
+    amount: initialDeposit,
+    currency: 'KES',
+    status: 'pending',
+    phoneNumber: cleanPhone,
+    provider: 'mpesa',
+    purpose: 'membership',
+    metadata: {
+      userId: user._id.toString(),
+      description: 'Membership activation deposit',
+      memberName: user.name,
+      memberEmail: user.email,
+      providedPhone: cleanPhone,
+      purpose: 'membership',
+    },
+  });
+
+  const mpesaService = new MpesaPaymentService(
+    user._id.toString(),
+    organizationId
+  );
+
+  const paymentResult = await mpesaService.initiatePaymentWithPhone(
+    initialDeposit,
+    'membership',
+    cleanPhone,
+    {
+      transactionId: transaction.id.toString(),
+      initialDeposit,
+      memberName: user.name,
+      memberEmail: user.email,
+      providedPhone: cleanPhone,
     }
+  );
+
+  return NextResponse.json({
+    message: 'Membership activation initiated. Please complete M-Pesa payment.',
+    payment: {
+      checkoutRequestId: paymentResult.checkoutRequestId,
+      transactionId: paymentResult.transactionId,
+      phoneNumber: cleanPhone,
+    },
+  });
+} catch (mpesaError: any) {
+  console.error('M-Pesa error:', mpesaError);
+  return NextResponse.json(
+    { error: mpesaError.message || 'Failed to initiate payment' },
+    { status: 500 }
+  );
+}
 
   } catch (error: any) {
     console.error('Membership activation error:', error);

@@ -252,6 +252,9 @@ export interface IUser extends Document {
   referralSubscriptionEarnings: number;
   // Membership fields
   isMember: boolean;
+    // Membership fee (one-time KSh 500, non-refundable, deducted from deposits)
+  membershipFeePaid: number;        // cumulative KES paid toward the 500
+  membershipFeeCompleted: boolean;  // true once >= 500
   memberSince?: Date;
   totalSavings: number;
   totalInvestments: number;
@@ -291,6 +294,8 @@ const UserSchema = new Schema<IUser>({
   referralSubscriptionEarnings: { type: Number, default: 0 },
   // Membership fields
   isMember: { type: Boolean, default: false },
+    membershipFeePaid: { type: Number, default: 0 },
+  membershipFeeCompleted: { type: Boolean, default: false },
   memberSince: { type: Date },
   totalSavings: { type: Number, default: 0 },
   totalInvestments: { type: Number, default: 0 },

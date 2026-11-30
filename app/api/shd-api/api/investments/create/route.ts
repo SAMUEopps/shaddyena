@@ -604,6 +604,24 @@ export async function POST(req: NextRequest) {
       );
     }
 
+    if (!user.membershipFeeCompleted) {
+    return NextResponse.json(
+      {
+        error:
+          `You must complete the KSh 500 non-refundable activation fee before investing. ` +
+          `You have paid KSh ${user.membershipFeePaid || 0} of 500. ` +
+          `Please deposit at least KSh ${Math.max(
+            0,
+            500 - (user.membershipFeePaid || 0)
+          )} more to become eligible.`,
+        code: 'MEMBERSHIP_FEE_INCOMPLETE',
+        membershipFeePaid: user.membershipFeePaid || 0,
+        membershipFeeCompleted: false,
+      },
+      { status: 403 }
+    );
+  }
+
     if ((user.availableBalance || 0) < numericAmount) {
       return NextResponse.json(
         {

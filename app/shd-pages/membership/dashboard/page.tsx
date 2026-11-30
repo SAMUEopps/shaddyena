@@ -1475,14 +1475,25 @@ import DepositModal from '@/app/SHD-COMPONENTS/components/DepositModal';
 import { useAuth } from '@/shd-contexts/AuthContext';
 
 interface DashboardData {
-  user: {
+  // user: {
+  //   name: string;
+  //   isMember: boolean;
+  //   memberSince: string;
+  //   totalSavings: number;
+  //   totalInvestments: number;
+  //   availableBalance: number;
+  // };
+   user: {
     name: string;
     isMember: boolean;
     memberSince: string;
     totalSavings: number;
     totalInvestments: number;
     availableBalance: number;
+    membershipFeePaid: number;
+    membershipFeeCompleted: boolean;
   };
+
   investments: Array<{
     _id: string;
     type: string;
@@ -1676,10 +1687,19 @@ export default function MembershipDashboard() {
         setMessage({ type: 'success', text: 'Investment created successfully!' });
         fetchDashboardData();
         setTimeout(() => setMessage(null), 3000);
+      // } else {
+      //   const respData = await response.json();
+      //   setMessage({ type: 'error', text: respData.error || 'Investment failed' });
+      // }
       } else {
-        const respData = await response.json();
-        setMessage({ type: 'error', text: respData.error || 'Investment failed' });
-      }
+  const respData = await response.json();
+  if (respData.code === 'MEMBERSHIP_FEE_INCOMPLETE') {
+    setMessage({ type: 'error', text: respData.error });
+    fetchDashboardData();
+    return;
+  }
+  setMessage({ type: 'error', text: respData.error || 'Investment failed' });
+}
     } catch (error) {
       setMessage({ type: 'error', text: 'An error occurred' });
     }
@@ -1788,6 +1808,15 @@ export default function MembershipDashboard() {
                   </>
                 )}
               </button>
+              {/* <Link
+                href="/shd-pages/membership/invest"
+                className="bg-primary hover:bg-accent-dark text-white px-5 py-2.5 rounded-xl transition-all duration-200 shadow-sm hover:shadow-md active:scale-[0.98] font-medium inline-flex items-center gap-2"
+              >
+                <span>💼</span>
+                Invest
+              </Link> */}
+
+              {user.membershipFeeCompleted ? (
               <Link
                 href="/shd-pages/membership/invest"
                 className="bg-primary hover:bg-accent-dark text-white px-5 py-2.5 rounded-xl transition-all duration-200 shadow-sm hover:shadow-md active:scale-[0.98] font-medium inline-flex items-center gap-2"
@@ -1795,9 +1824,49 @@ export default function MembershipDashboard() {
                 <span>💼</span>
                 Invest
               </Link>
+            ) : (
+              <button
+                disabled
+                title="Complete the KSh 500 activation fee to unlock investing"
+                className="bg-gray-300 text-gray-600 px-5 py-2.5 rounded-xl font-medium inline-flex items-center gap-2 cursor-not-allowed"
+              >
+                <span>🔒</span>
+                Invest (locked)
+              </button>
+            )}
             </div>
           </div>
         </div>
+
+
+        {!user.membershipFeeCompleted && (
+  <div className="mb-6 bg-amber-50 border border-amber-200 rounded-2xl p-5">
+    <div className="flex items-start gap-3">
+      <span className="text-2xl">🔒</span>
+      <div className="flex-1">
+        <h3 className="font-bold text-amber-900">
+          Activation fee required to invest
+        </h3>
+        <p className="text-sm text-amber-800 mt-1">
+          A one-time non-refundable KSh 500 activation fee is deducted from
+          your first deposits. You have paid{' '}
+          <strong>KSh {user.membershipFeePaid.toLocaleString()}</strong> of
+          KSh 500. Deposit KSh{' '}
+          <strong>{(500 - user.membershipFeePaid).toLocaleString()}</strong>{' '}
+          more to unlock investing.
+        </p>
+        <div className="mt-3 h-2 bg-amber-200 rounded-full overflow-hidden">
+          <div
+            className="h-full bg-amber-500 transition-all duration-300"
+            style={{
+              width: `${Math.min(100, (user.membershipFeePaid / 500) * 100)}%`,
+            }}
+          />
+        </div>
+      </div>
+    </div>
+  </div>
+)}
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6 mb-6">
           <div className="bg-white rounded-2xl shadow-sm hover:shadow-lg transition-all duration-300 p-6 border border-surface hover:border-primary/20">
@@ -2037,6 +2106,22 @@ export default function MembershipDashboard() {
             </div>
           </button>
 
+          {/* <Link
+            href="/shd-pages/membership/invest"
+            className="bg-white rounded-2xl shadow-sm hover:shadow-lg transition-all duration-300 p-4 border border-surface hover:border-primary/20 group"
+          >
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-xs text-muted">Invest</p>
+                <p className="font-semibold text-secondary group-hover:text-primary transition-colors duration-200">
+                  Grow your money
+                </p>
+              </div>
+              <span className="text-2xl">📈</span>
+            </div>
+          </Link> */}
+
+          {user.membershipFeeCompleted ? (
           <Link
             href="/shd-pages/membership/invest"
             className="bg-white rounded-2xl shadow-sm hover:shadow-lg transition-all duration-300 p-4 border border-surface hover:border-primary/20 group"
@@ -2051,6 +2136,22 @@ export default function MembershipDashboard() {
               <span className="text-2xl">📈</span>
             </div>
           </Link>
+        ) : (
+          <div
+            title="Complete the KSh 500 activation fee to unlock investing"
+            className="bg-gray-50 rounded-2xl p-4 border border-surface opacity-60 cursor-not-allowed"
+          >
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-xs text-muted">Invest</p>
+                <p className="font-semibold text-gray-500">
+                  Pay KSh {(500 - user.membershipFeePaid).toLocaleString()} more
+                </p>
+              </div>
+              <span className="text-2xl">🔒</span>
+            </div>
+          </div>
+        )}
 
           <Link
             href="/shd-pages/membership/withdraw"

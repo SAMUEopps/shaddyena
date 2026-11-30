@@ -43,7 +43,9 @@ export async function GET(req: NextRequest) {
         memberSince: user.memberSince,
         totalSavings: user.totalSavings,
         totalInvestments: user.totalInvestments,
-        availableBalance: user.availableBalance
+        availableBalance: user.availableBalance,
+        membershipFeePaid: user.membershipFeePaid || 0,
+        membershipFeeCompleted: !!user.membershipFeeCompleted,
       },
       investments,
       recentSavings
