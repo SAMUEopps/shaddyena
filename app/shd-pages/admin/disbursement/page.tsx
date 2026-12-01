@@ -1795,7 +1795,10 @@
 'use client';
 
 import { useAuth } from '@/shd-contexts/AuthContext';
+import { MIN_REFERRALS_FOR_PAYOUT } from '@/shd-lib/lib/referralPayout';
+import Link from 'next/link';
 import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
+
 
 /* ------------------------------------------------------------------ */
 /*  Types                                                              */
@@ -2001,6 +2004,11 @@ export default function AdminWalletPage() {
     }
   }, []);
 
+  const eligibleCount = useMemo(
+  () => referralUsers.filter((u) => u.referrals.length >= MIN_REFERRALS_FOR_PAYOUT).length,
+  [referralUsers]
+);
+
   /* ---------------- Initial loads ---------------- */
   useEffect(() => {
     if (authLoading || !token || !activeOrganizationId) return;
@@ -2198,7 +2206,7 @@ export default function AdminWalletPage() {
         </form>
 
         {/* Payout */}
-        <form
+        {/* <form
           onSubmit={handlePayout}
           className="bg-white rounded-2xl p-5 shadow-sm space-y-3"
         >
@@ -2297,7 +2305,28 @@ export default function AdminWalletPage() {
           >
             {paying ? 'Sending…' : 'Send B2C payout'}
           </button>
-        </form>
+        </form> */}
+        {/* Payout entry point */}
+<div className="bg-white rounded-2xl p-5 shadow-sm space-y-3 flex flex-col justify-between">
+  <div>
+    <h2 className="font-semibold text-secondary">Disburse referral rewards</h2>
+    <p className="text-sm text-muted mt-1">
+      Review users who have reached the {MIN_REFERRALS_FOR_PAYOUT}-referral
+      threshold and send B2C payouts from a dedicated page.
+    </p>
+    {eligibleCount > 0 && (
+      <p className="text-sm text-green-700 mt-2">
+        {eligibleCount} user{eligibleCount === 1 ? '' : 's'} ready for payout
+      </p>
+    )}
+  </div>
+  <Link
+    href="/shd-pages/admin/disbursement/payouts"
+    className="block text-center rounded-xl bg-secondary text-white py-2 hover:opacity-90"
+  >
+    Manage payouts →
+  </Link>
+</div>
       </section>
 
       {/* Payout history for selected user */}
