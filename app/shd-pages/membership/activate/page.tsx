@@ -823,7 +823,8 @@ import { useAuth } from '@/shd-contexts/AuthContext';
 
 export default function ActivateMembership() {
   const router = useRouter();
-  const { user, isLoading } = useAuth();
+  //const { user, isLoading } = useAuth();
+  const { user, isLoading, organizationId } = useAuth();
   const [formData, setFormData] = useState({
     password: '',
     initialDeposit: '1',
@@ -942,7 +943,8 @@ if (user?.isMember) {
         body: JSON.stringify({
           password: formData.password,
           initialDeposit: depositAmount,
-          phoneNumber: formData.phoneNumber // Send the phone number to the API
+          phoneNumber: formData.phoneNumber, // Send the phone number to the API
+          organizationId: organizationId || user?.organizationId // Include the organization ID
         })
       });
 
