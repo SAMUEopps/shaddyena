@@ -844,6 +844,7 @@
 
 import mongoose, { Schema, Document, Model } from 'mongoose';
 
+
 /**
  * ============================================================
  * TRANSACTION TYPES
@@ -892,6 +893,8 @@ export type PaymentProvider =
  */
 
 export interface ITransaction extends Document {
+
+
   /**
    * Shaddyna's internal unique transaction identifier.
    *
