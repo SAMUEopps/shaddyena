@@ -279,9 +279,9 @@ export default function MizzoGitStudio() {
                 Mizzo<span className="text-[#f07836]">Git</span>
                 <span className="ml-1.5 text-[10px] font-medium text-gray-600">STUDIO</span>
               </div>
-              <div className="text-[10px] text-gray-500">
+              {/* <div className="text-[10px] text-gray-500">
                 Developer workspace
-              </div>
+              </div> */}
             </div>
           </div>
 
