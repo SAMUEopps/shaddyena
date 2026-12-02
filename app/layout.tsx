@@ -213,14 +213,15 @@ export default async function RootLayout({
 //   pathname === "/m/mizzo-chat" ||
 //   pathname.startsWith("/m/mizzo-chat/");
 
-
 const isNoNavigationPage =
   pathname === "/socials" ||
   pathname.startsWith("/socials/") ||
   pathname === "/m/mizzo-chat" ||
   pathname.startsWith("/m/mizzo-chat/") ||
   pathname === "/c/t-rex" ||
-  pathname.startsWith("/c/t-rex/");
+  pathname.startsWith("/c/t-rex/") ||
+  pathname === "/mizzogit" ||
+  pathname.startsWith("/mizzogit/");
 
   return (
     <html lang="en">
