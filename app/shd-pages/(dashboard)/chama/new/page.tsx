@@ -14,7 +14,7 @@ export default function NewChamaPage() {
 
   useEffect(() => {
     if (!isLoading && !isAuthenticated) {
-      router.replace("/login");
+      router.replace("/shd-pages/login");
     }
   }, [isLoading, isAuthenticated, router]);
 

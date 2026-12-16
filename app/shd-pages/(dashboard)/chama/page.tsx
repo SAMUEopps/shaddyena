@@ -115,7 +115,7 @@ export default function ChamaListPage() {
 
   useEffect(() => {
     if (!isLoading && !isAuthenticated) {
-      router.replace("/login");
+      router.replace("/shd-pages/login");
     }
   }, [isLoading, isAuthenticated, router]);
 
