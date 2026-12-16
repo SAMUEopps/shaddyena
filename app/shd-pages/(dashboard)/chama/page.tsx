@@ -191,7 +191,7 @@ export default function ChamaListPage() {
           </p>
         </div>
         <Link
-          href="/chama/new"
+          href="/shd-pages/chama/new"
           className="rounded-xl bg-primary px-5 py-2.5 text-sm font-medium text-white transition hover:bg-accent-dark"
         >
           + New Chama
