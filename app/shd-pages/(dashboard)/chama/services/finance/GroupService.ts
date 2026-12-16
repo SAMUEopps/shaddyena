@@ -3,6 +3,7 @@ import { Types } from "mongoose";
 import { FinanceGroup, IFinanceGroup } from "../../models/finance/FinanceGroup";
 import { connectDB, withTransaction } from "../../lib/finance/db";
 import { FinanceGroupMember } from "../../models/finance/FinanceGroupMember";
+import { ChamaGroup } from "../../types/chama";
 
 export interface CreateGroupInput {
   organizationId: string;
@@ -81,25 +82,69 @@ export const GroupService = {
     }).lean();
   },
 
-  async listGroups(organizationId: string, userId: string) {
-    await connectDB();
-    const memberships = await FinanceGroupMember.find({
-      organizationId,
-      userId,
-      status: { $in: ["active", "invited"] },
-    }).lean();
+  // async listGroups(organizationId: string, userId: string) {
+  //   await connectDB();
+  //   const memberships = await FinanceGroupMember.find({
+  //     organizationId,
+  //     userId,
+  //     status: { $in: ["active", "invited"] },
+  //   }).lean();
 
-    const groupIds = memberships.map((m) => m.groupId);
-    const groups = await FinanceGroup.find({
-      _id: { $in: groupIds },
-      organizationId,
-    }).lean();
+  //   const groupIds = memberships.map((m) => m.groupId);
+  //   const groups = await FinanceGroup.find({
+  //     _id: { $in: groupIds },
+  //     organizationId,
+  //   }).lean();
 
-    return groups.map((g) => ({
-      ...g,
-      memberRole: memberships.find((m) => m.groupId.toString() === g.id.toString())?.role,
-    }));
-  },
+  //   return groups.map((g) => ({
+  //     ...g,
+  //     memberRole: memberships.find((m) => m.groupId.toString() === g.id.toString())?.role,
+  //   }));
+  // },
+
+
+  async listGroups(
+  organizationId: string,
+  userId: string
+): Promise<ChamaGroup[]> {
+  await connectDB();
+
+  const memberships = await FinanceGroupMember.find({
+    organizationId: new Types.ObjectId(organizationId),
+    userId: new Types.ObjectId(userId),
+    status: { $in: ["active", "invited"] },
+  }).lean();
+
+  const groupIds = memberships.map((m) => m.groupId);
+
+  if (groupIds.length === 0) {
+    return [];
+  }
+
+  const groups = await FinanceGroup.find({
+    _id: { $in: groupIds },
+    organizationId: new Types.ObjectId(organizationId),
+  }).lean();
+
+  return groups.map((g) => {
+    const membership = memberships.find(
+      (m) => m.groupId.toString() === g.id.toString()
+    );
+
+    return {
+      _id: g.id.toString(),
+      name: g.name,
+      description: g.description,
+      groupCode: g.groupCode,
+      status: g.status,
+      memberRole: membership?.role,
+      organizationId: g.organizationId?.toString(),
+      createdBy: g.createdBy?.toString(),
+      createdAt: g.createdAt?.toISOString(),
+      updatedAt: g.updatedAt?.toISOString(),
+    };
+  });
+},
 
   async updateGroup(
     organizationId: string,

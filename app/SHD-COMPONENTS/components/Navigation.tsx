@@ -944,6 +944,16 @@ export default function Navigation() {
                   >
                      Events
                   </Link>
+
+
+                  <Link
+                    href="/shd-pages/chama"
+                    className="block px-4 py-2.5 hover:text-primary hover:bg-surface transition-all duration-200 text-secondary"
+                  >
+                     Chama
+                  </Link>
+
+
                   {user?.role === "vendor" && (
                     <Link
                       href="/shd-pages/vendor/subscriptions"
@@ -1058,6 +1068,14 @@ export default function Navigation() {
                     >
                        Events
                     </Link>
+
+
+                        <Link
+                          href="/shd-pages/chama"
+                          className="block px-4 py-2.5 rounded-lg hover:text-primary hover:bg-surface transition-all duration-200 text-secondary"
+                        >
+                          Chama
+                        </Link>
                     {user?.role === "vendor" && (
                       <Link
                         href="/shd-pages/vendor/subscriptions"
